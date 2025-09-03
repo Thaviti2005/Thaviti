@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>6G Connectivity Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Chart.js for graphs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #0a192f;
+      color: #fff;
+    }
+    header {
+      background: #112240;
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      color: #64ffda;
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .card {
+      background: #112240;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      color: #64ffda;
+    }
+    .stat {
+      font-size: 28px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    canvas {
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header>📡 6G Connectivity Dashboard</header>
+  <div class="dashboard">
+    <!-- Speed Card -->
+    <div class="card">
+      <h3>Network Speed</h3>
+      <div class="stat" id="speedStat">0 Gbps</div>
+      <canvas id="speedChart"></canvas>
+    </div>
+    <!-- Latency Card -->
+    <div class="card">
+      <h3>Latency</h3>
+      <div class="stat" id="latencyStat">0 ms</div>
+      <canvas id="latencyChart"></canvas>
+    </div>
+    <!-- Devices Connected -->
+    <div class="card">
+      <h3>Devices Connected</h3>
+      <div class="stat" id="deviceStat">0</div>
+      <canvas id="deviceChart"></canvas>
+    </div>
+    <!-- Coverage -->
+    <div class="card">
+      <h3>Coverage Area</h3>
+      <div class="stat" id="coverageStat">0 %</div>
+      <canvas id="coverageChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // Utility to generate random numbers
+    function randomData(min, max) {
+      return (Math.random() * (max - min) + min).toFixed(2);
+    }
+
+    // Charts setup
+    const speedCtx = document.getElementById("speedChart").getContext("2d");
+    const latencyCtx = document.getElementById("latencyChart").getContext("2d");
+    const deviceCtx = document.getElementById("deviceChart").getContext("2d");
+    const coverageCtx = document.getElementById("coverageChart").getContext("2d");
+
+    const speedChart = new Chart(speedCtx, {
+      type: "line",
+      data: { labels: [], datasets: [{ label: "Gbps", borderColor: "#64ffda", data: [] }] },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+
+    const latencyChart = new Chart(latencyCtx, {
+      type: "line",
+      data: { labels: [], datasets: [{ label: "ms", borderColor: "#ff6b6b", data: [] }] },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+
+    const deviceChart = new Chart(deviceCtx, {
+      type: "bar",
+      data: { labels: ["IoT", "Mobile", "VR/AR", "AI Devices"], datasets: [{ label: "Devices", backgroundColor: "#64b5f6", data: [0, 0, 0, 0] }] },
+      options: { scales: { y: { beginAtZero: true } } }
+    });
+
+    const coverageChart = new Chart(coverageCtx, {
+      type: "doughnut",
+      data: {
+        labels: ["Covered", "Uncovered"],
+        datasets: [{ data: [0, 100], backgroundColor: ["#64ffda", "#33415c"] }]
+      }
+    });
+
+    // Update function
+    function updateDashboard() {
+      let speed = randomData(10, 100);
+      let latency = randomData(1, 10);
+      let devices = [
+        Math.floor(Math.random() * 500),
+        Math.floor(Math.random() * 300),
+        Math.floor(Math.random() * 200),
+        Math.floor(Math.random() * 150)
+      ];
+      let coverage = randomData(70, 100);
+
+      // Update stats
+      document.getElementById("speedStat").innerText = speed + " Gbps";
+      document.getElementById("latencyStat").innerText = latency + " ms";
+      document.getElementById("deviceStat").innerText = devices.reduce((a, b) => a + b, 0);
+      document.getElementById("coverageStat").innerText = coverage + " %";
+
+      // Update charts
+      const time = new Date().toLocaleTimeString();
+      if (speedChart.data.labels.length > 10) {
+        speedChart.data.labels.shift();
+        speedChart.data.datasets[0].data.shift();
+        latencyChart.data.labels.shift();
+        latencyChart.data.datasets[0].data.shift();
+      }
+      speedChart.data.labels.push(time);
+      speedChart.data.datasets[0].data.push(speed);
+      latencyChart.data.labels.push(time);
+      latencyChart.data.datasets[0].data.push(latency);
+
+      deviceChart.data.datasets[0].data = devices;
+      coverageChart.data.datasets[0].data = [coverage, 100 - coverage];
+
+      speedChart.update();
+      latencyChart.update();
+      deviceChart.update();
+      coverageChart.update();
+    }
+
+    // Update every 2 seconds
+    setInterval(updateDashboard, 2000);
+  </script>
+</body>
+</html>
